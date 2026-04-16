@@ -1,0 +1,369 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #party-root {
+    background: #08080f;
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow: hidden;
+    position: relative;
+  }
+  canvas#confetti-canvas {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .hero {
+    position: relative; z-index: 2;
+    text-align: center;
+    padding: 48px 24px 24px;
+  }
+  .age-badge {
+    display: inline-block;
+    font-size: 120px;
+    font-family: 'Bebas Neue', sans-serif;
+    line-height: 1;
+    background: linear-gradient(135deg, #ff2d78, #ff6b2b, #ffe020, #4cffe8, #a04cff);
+    background-size: 400% 400%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradShift 3s ease infinite, pulseText 1.5s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 30px rgba(255,45,120,0.6));
+  }
+  @keyframes gradShift {
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  @keyframes pulseText {
+    from { letter-spacing: 0px; }
+    to { letter-spacing: 8px; }
+  }
+  .invited-tag {
+    font-size: 11px; letter-spacing: 5px; text-transform: uppercase;
+    color: #ff2d78; margin-bottom: 8px; display: block;
+  }
+  .name-line {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px;
+    color: #fff;
+    line-height: 1;
+    text-shadow: 0 0 40px rgba(255,110,200,0.5);
+  }
+  .sub-line {
+    font-size: 14px; color: rgba(255,255,255,0.5);
+    letter-spacing: 2px; text-transform: uppercase; margin-top: 6px;
+  }
+  .divider {
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, #ff2d78, #4cffe8);
+    margin: 20px auto;
+    border-radius: 2px;
+  }
+  .info-grid {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; padding: 0 20px;
+    max-width: 680px; margin: 0 auto 24px;
+  }
+  .info-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 16px;
+    padding: 18px 12px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .info-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255,45,120,0.4);
+  }
+  .info-card .ic-icon { font-size: 24px; margin-bottom: 8px; display: block; }
+  .info-card .ic-label {
+    font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; display: block; margin-bottom: 4px;
+  }
+  .info-card .ic-value { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.4; }
+  .info-card .ic-sub { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 2px; }
+  .countdown-wrap {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 20px 24px;
+  }
+  .countdown-label {
+    font-size: 10px; letter-spacing: 4px; color: rgba(255,255,255,0.4);
+    text-transform: uppercase; margin-bottom: 12px;
+  }
+  .countdown-boxes { display: flex; justify-content: center; gap: 12px; }
+  .cbox {
+    background: rgba(255,45,120,0.1);
+    border: 1px solid rgba(255,45,120,0.3);
+    border-radius: 12px;
+    padding: 14px 18px;
+    min-width: 72px;
+  }
+  .cbox-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 40px; line-height: 1; color: #ff2d78; display: block;
+  }
+  .cbox-unit { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+  .vibes-strip {
+    position: relative; z-index: 2;
+    display: flex; gap: 8px; padding: 0 20px 24px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .vibe-pill {
+    border-radius: 999px; padding: 6px 14px;
+    font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    animation: float 3s ease-in-out infinite;
+  }
+  .vibe-pill:nth-child(1){ background: #ff2d7833; color: #ff2d78; border: 1px solid #ff2d78; animation-delay: 0s;}
+  .vibe-pill:nth-child(2){ background: #4cffe833; color: #4cffe8; border: 1px solid #4cffe8; animation-delay: 0.3s;}
+  .vibe-pill:nth-child(3){ background: #a04cff33; color: #c08cff; border: 1px solid #a04cff; animation-delay: 0.6s;}
+  .vibe-pill:nth-child(4){ background: #ffe02033; color: #ffe020; border: 1px solid #ffe020; animation-delay: 0.9s;}
+  .vibe-pill:nth-child(5){ background: #ff6b2b33; color: #ff9060; border: 1px solid #ff6b2b; animation-delay: 1.2s;}
+  @keyframes float {
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-5px); }
+  }
+  .rsvp-section {
+    position: relative; z-index: 2;
+    text-align: center; padding: 0 20px 40px;
+  }
+  .rsvp-btn {
+    display: inline-block;
+    padding: 18px 48px;
+    border-radius: 999px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 24px;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(135deg, #ff2d78, #a04cff);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 0 30px rgba(255,45,120,0.5), 0 0 80px rgba(160,76,255,0.3);
+  }
+  .rsvp-btn:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 50px rgba(255,45,120,0.8), 0 0 120px rgba(160,76,255,0.5);
+  }
+  .rsvp-btn:active { transform: scale(0.97); }
+  .rsvp-btn { text-decoration: none; }
+  .rsvp-btn::before {
+    content: '';
+    position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+    background: linear-gradient(45deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: rotate(45deg) translateX(-100%);
+    transition: transform 0.5s;
+  }
+  .rsvp-btn:hover::before { transform: rotate(45deg) translateX(100%); }
+  .footer-line {
+    position: relative; z-index: 2;
+    text-align: center; padding-bottom: 32px;
+    font-size: 12px; color: rgba(255,255,255,0.3);
+  }
+  .laser-lines {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 1; pointer-events: none; overflow: hidden;
+  }
+  .laser {
+    position: absolute; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,45,120,0.3), transparent);
+    width: 100%; animation: laserMove 4s linear infinite;
+  }
+  .laser:nth-child(2){ background: linear-gradient(90deg, transparent, rgba(76,255,232,0.2), transparent); animation-delay: 1.3s; animation-duration: 5s;}
+  .laser:nth-child(3){ background: linear-gradient(90deg, transparent, rgba(160,76,255,0.25), transparent); animation-delay: 2.6s; animation-duration: 3.5s;}
+  @keyframes laserMove {
+    0%{ top: -2px; }
+    100%{ top: 105%; }
+  }
+  #modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    align-items: center; justify-content: center;
+  }
+  #modal-overlay.open { display: flex; }
+  .modal-box {
+    background: #0f0f1a;
+    border: 1px solid rgba(255,45,120,0.4);
+    border-radius: 24px;
+    padding: 36px 32px;
+    max-width: 360px; width: 90%;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255,45,120,0.3), 0 0 120px rgba(160,76,255,0.2);
+    animation: modalPop 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.7); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; color: #fff; margin-bottom: 4px;
+    background: linear-gradient(135deg, #ff2d78, #a04cff);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .modal-sub { font-size: 13px; color: rgba(255,255,255,0.5); margin-bottom: 24px; }
+  .modal-options { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .modal-btn {
+    border: none; cursor: pointer; border-radius: 12px;
+    padding: 14px 24px; font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px; font-weight: 700; transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .modal-btn.yes {
+    background: linear-gradient(135deg, #ff2d78, #a04cff); color: #fff;
+    box-shadow: 0 4px 20px rgba(255,45,120,0.4);
+  }
+  .modal-btn.maybe {
+    background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.7);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .modal-btn:hover { transform: translateY(-2px); }
+  .modal-close {
+    font-size: 11px; letter-spacing: 2px; color: rgba(255,255,255,0.3);
+    cursor: pointer; text-transform: uppercase; text-decoration: none;
+  }
+  .modal-close:hover { color: rgba(255,255,255,0.6); }
+  #response-msg { display: none; }
+  #response-msg .big { font-family: 'Bebas Neue', sans-serif; font-size: 48px; }
+  #response-msg .smol { font-size: 14px; color: rgba(255,255,255,0.6); margin-top: 8px; }
+</style>
+
+<div id="party-root">
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="laser-lines">
+    <div class="laser"></div>
+    <div class="laser"></div>
+    <div class="laser"></div>
+  </div>
+
+  <div class="hero">
+    <span class="invited-tag">You're Invited</span>
+    <div class="age-badge">23</div>
+    <div class="name-line">Prabhas's Birthday</div>
+    <div class="sub-line">The night of the year</div>
+    <div class="divider"></div>
+  </div>
+
+  <div class="vibes-strip">
+    <span class="vibe-pill">🎉 Big Night</span>
+    <span class="vibe-pill">🎵 Live Vibes</span>
+    <span class="vibe-pill">🍾 Celebrations</span>
+    <span class="vibe-pill">🔥 Squad Only</span>
+    <span class="vibe-pill">🎂 Cake Drop</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-card">
+      <span class="ic-icon">📅</span>
+      <span class="ic-label">Date</span>
+      <span class="ic-value">April 17</span>
+      <span class="ic-sub">2026 · Friday</span>
+    </div>
+    <div class="info-card">
+      <span class="ic-icon">🕘</span>
+      <span class="ic-label">Time</span>
+      <span class="ic-value">9:00 PM</span>
+      <span class="ic-sub">ET · Don't be late</span>
+    </div>
+    <div class="info-card">
+      <span class="ic-icon">📍</span>
+      <span class="ic-label">Location</span>
+      <span class="ic-value">Apt 4105</span>
+      <span class="ic-sub">The Belmont, Durham</span>
+    </div>
+  </div>
+
+  <div class="countdown-wrap">
+    <div class="countdown-label">Party starts in</div>
+    <div class="countdown-boxes">
+      <div class="cbox"><span class="cbox-num" id="cd-h">--</span><span class="cbox-unit">Hours</span></div>
+      <div class="cbox"><span class="cbox-num" id="cd-m">--</span><span class="cbox-unit">Mins</span></div>
+      <div class="cbox"><span class="cbox-num" id="cd-s">--</span><span class="cbox-unit">Secs</span></div>
+    </div>
+  </div>
+
+  <div class="rsvp-section">
+    <a class="rsvp-btn" href="https://forms.gle/Sxi9doZq9gsJetoWA" target="_blank" rel="noopener">RSVP NOW</a>
+  </div>
+
+  <div class="footer-line">
+    4105, The Belmont Apt · Durham, NC 27705 · We can't wait to see you there ✦
+  </div>
+</div>
+
+<div id="modal-overlay">
+  <div class="modal-box">
+    <div id="rsvp-form">
+      <div class="modal-title">You In?</div>
+      <div class="modal-sub">April 17 · 9PM · The Belmont Apt 4105</div>
+      <div class="modal-options">
+        <button class="modal-btn yes" onclick="respond('yes')">Hell Yes 🔥</button>
+        <button class="modal-btn maybe" onclick="respond('maybe')">Maybe 🤔</button>
+      </div>
+      <a class="modal-close" onclick="closeModal()">← Not now</a>
+    </div>
+    <div id="response-msg">
+      <div class="big" id="resp-big"></div>
+      <div class="smol" id="resp-smol"></div>
+      <br>
+      <a class="modal-close" onclick="closeModal()">Close</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script>
+  function openRSVP() {
+    document.getElementById('modal-overlay').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modal-overlay').classList.remove('open');
+    document.getElementById('rsvp-form').style.display = '';
+    document.getElementById('response-msg').style.display = 'none';
+  }
+  function respond(type) {
+    document.getElementById('rsvp-form').style.display = 'none';
+    const rm = document.getElementById('response-msg');
+    rm.style.display = 'block';
+    if(type === 'yes') {
+      document.getElementById('resp-big').textContent = "LET'S GO! 🎉";
+      document.getElementById('resp-smol').textContent = "See you April 17 at 9PM sharp. It's gonna be wild.";
+      confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#ff2d78','#4cffe8','#a04cff','#ffe020','#ff6b2b'] });
+      setTimeout(() => confetti({ particleCount: 100, spread: 80, origin: { y: 0.5 }, angle: 60, colors: ['#ff2d78','#4cffe8','#a04cff'] }), 400);
+    } else {
+      document.getElementById('resp-big').textContent = "Come on... 👀";
+      document.getElementById('resp-smol').textContent = "You know you wanna be there. Think about it!";
+    }
+  }
+
+  function updateCountdown() {
+    const party = new Date('2026-04-17T21:00:00-04:00');
+    const now = new Date();
+    const diff = party - now;
+    if(diff <= 0) {
+      document.getElementById('cd-h').textContent = '00';
+      document.getElementById('cd-m').textContent = '00';
+      document.getElementById('cd-s').textContent = '00';
+      return;
+    }
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  setTimeout(() => {
+    confetti({ particleCount: 80, spread: 70, origin: { y: 0.3 }, colors: ['#ff2d78','#4cffe8','#a04cff','#ffe020'] });
+  }, 800);
+</script>
